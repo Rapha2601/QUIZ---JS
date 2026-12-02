@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --bg: #1b1b1b;
+        --surface: #242424;
+        --border: #3a3a3a;
+        --text: #e6e6e6;
+        --muted: #9a9a9a;
+        --accent: #8b7bd8;
+        --accent-hover: #9d8fe3;
+        --ok: #7fbf8f;
+        --bad: #d98a8a;
+        background: var(--bg);
+        color: var(--text);
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: var(--bg);
+        line-height: 1.5;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      .page {
+        width: min(100% - 32px, 680px);
+        margin: 0 auto;
+        padding: clamp(28px, 14vh, 140px) 0 48px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand-name {
+        font-size: 26px;
+        font-weight: 600;
+      }
+
+      .top-tag {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      main {
+        margin-top: 40px;
+      }
+
+      .intro {
+        margin-bottom: 28px;
+      }
+
+      h1 {
+        margin-bottom: 8px;
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .intro-copy {
+        margin-bottom: 0;
+        color: var(--muted);
+      }
+
+      .card {
+        padding: clamp(20px, 5vw, 32px);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+      }
+
+      .card h2 {
+        margin-bottom: 10px;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      .welcome > p,
+      .result > p {
+        max-width: 520px;
+        color: var(--muted);
+      }
+
+      .rules {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 28px;
+        margin: 20px 0 24px;
+        padding: 14px 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .rule strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .welcome,
+      .result {
+        text-align: center;
+      }
+
+      .welcome > p,
+      .result > p {
+        margin-right: auto;
+        margin-left: auto;
+      }
+
+      .rules {
+        justify-content: center;
+      }
+
+      .result-actions {
+        display: flex;
+        justify-content: center;
+      }
+
+      .primary-button {
+        min-height: 42px;
+        padding: 0 20px;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: var(--accent);
+        color: #14121f;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .primary-button:hover:not(:disabled) {
+        border-color: var(--accent-hover);
+        background: var(--accent-hover);
+      }
+
+      .primary-button:focus-visible,
+      .option:focus-within {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .primary-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.4;
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .progress-track {
+        height: 3px;
+        margin-bottom: 24px;
+        background: var(--border);
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: var(--accent);
+        transition: width 200ms ease;
+      }
+
+      .question-heading h2 {
+        margin-bottom: 18px;
+      }
+
+      .options {
+        display: grid;
+        gap: 8px;
+      }
+
+      .option {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .option:hover {
+        background: #2c2c2c;
+      }
+
+      .option.selected {
+        border-color: var(--accent);
+        background: #27242f;
+      }
+
+      .option.selected .option-letter {
+        color: var(--accent);
+      }
+
+      .option input {
+        margin: 3px 0 0;
+        accent-color: #8b7bd8;
+      }
+
+      .option-letter {
+        flex: 0 0 auto;
+        width: 16px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .option-text {
+        font-size: 15px;
+      }
+
+      .quiz-footer {
+        display: flex;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .result-score {
+        display: block;
+        margin: 8px 0 4px;
+        font-size: 48px;
+        font-weight: 600;
+        line-height: 1.1;
+      }
+
+      .result-score small {
+        color: var(--muted);
+        font-size: 20px;
+        font-weight: 400;
+      }
+
+      .status-pill {
+        display: block;
+        margin-bottom: 16px;
+        color: var(--ok);
+        font-size: 14px;
+      }
+
+      .status-pill.failed {
+        color: var(--bad);
+      }
+
+      footer {
+        padding-top: 24px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .noscript {
+        padding: 20px;
+        color: var(--bad);
+      }
+
+      @media (min-width: 1000px) {
+        body::before,
+        body::after {
+          content: "";
+          position: fixed;
+          top: 0;
+          bottom: 0;
+          width: calc((100vw - 680px) / 2 - 40px);
+          background-image: radial-gradient(#3d3d3d 1px, transparent 1.5px);
+          background-size: 22px 22px;
+          pointer-events: none;
+        }
+
+        body::before {
+          left: 0;
+          -webkit-mask-image: linear-gradient(to right, #000 20%, transparent);
+          mask-image: linear-gradient(to right, #000 20%, transparent);
+        }
+
+        body::after {
+          right: 0;
+          -webkit-mask-image: linear-gradient(to left, #000 20%, transparent);
+          mask-image: linear-gradient(to left, #000 20%, transparent);
+        }
+      }
+
+      @media (max-width: 520px) {
+        .page {
+          width: min(100% - 24px, 680px);
+          padding-top: 40px;
+        }
+
+        main {
+          margin-top: 28px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <noscript>
+        <p class="noscript">Ative o JavaScript no navegador para iniciar o quiz.</p>
+      </noscript>
+    </div>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+      const { useState } = React;
+
+      const questions = [
+        {
+          topic: "TypeScript",
+          text: "Qual é a principal vantagem de usar TypeScript em um projeto JavaScript?",
+          options: [
+            "Substituir completamente o navegador por um servidor",
+            "Adicionar verificação de tipos durante o desenvolvimento",
+            "Executar código sem precisar de JavaScript",
+            "Converter automaticamente qualquer projeto em um banco de dados",
+            "Eliminar a necessidade de testes",
+          ],
+          answer: 1,
+        },
+        {
+          topic: "TypeScript",
+          text: "Qual tipo representa um valor que pode ser uma string ou um número?",
+          options: [
+            "string & number",
+            "string + number",
+            "string | number",
+            "string / number",
+            "string, number",
+          ],
+          answer: 2,
+        },
+        {
+          topic: "TypeScript",
+          text: "Para que serve a palavra-chave 'interface' no TypeScript?",
+          options: [
+            "Para definir a forma e os tipos das propriedades de um objeto",
+            "Para criar uma página HTML",
+            "Para iniciar um servidor HTTP",
+            "Para executar uma função em segundo plano",
+            "Para instalar um pacote",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "TypeScript",
+          text: "Qual tipo é mais adequado para um valor desconhecido que deve ser verificado antes do uso?",
+          options: ["any", "never", "void", "unknown", "null"],
+          answer: 3,
+        },
+        {
+          topic: "TypeScript",
+          text: "O que um tipo genérico, como Array<T>, permite fazer?",
+          options: [
+            "Executar código sem compilação",
+            "Reutilizar tipos e funções com diferentes tipos de dados",
+            "Criar estilos CSS automaticamente",
+            "Desativar todas as verificações de tipos",
+            "Substituir os módulos do projeto",
+          ],
+          answer: 1,
+        },
+        {
+          topic: "TypeScript",
+          text: "Qual é o papel do arquivo tsconfig.json?",
+          options: [
+            "Armazenar dados dos usuários",
+            "Definir configurações do compilador TypeScript",
+            "Listar as rotas do navegador",
+            "Descrever os componentes visuais",
+            "Substituir o package.json",
+          ],
+          answer: 1,
+        },
+        {
+          topic: "TypeScript",
+          text: "O que significa declarar uma propriedade com o modificador 'readonly'?",
+          options: [
+            "A propriedade só aceita números",
+            "A propriedade não pode ser lida",
+            "A propriedade não deve ser reatribuída após sua inicialização",
+            "A propriedade será removida na compilação",
+            "A propriedade será sempre opcional",
+          ],
+          answer: 2,
+        },
+        {
+          topic: "React",
+          text: "Em React, o que são props?",
+          options: [
+            "Valores passados de um componente pai para um componente filho",
+            "Arquivos usados para configurar o servidor NestJS",
+            "Variáveis globais que o React altera automaticamente",
+            "Comandos para instalar dependências",
+            "Tipos de eventos exclusivos do TypeScript",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "React",
+          text: "Para que serve o hook useState?",
+          options: [
+            "Para criar rotas de API",
+            "Para guardar e atualizar estado em um componente funcional",
+            "Para compilar arquivos TypeScript",
+            "Para estilizar componentes",
+            "Para conectar diretamente a um banco de dados",
+          ],
+          answer: 1,
+        },
+        {
+          topic: "React",
+          text: "Por que cada item de uma lista renderizada em React deve ter uma key estável e única?",
+          options: [
+            "Para que o React identifique os itens entre atualizações",
+            "Para criptografar o conteúdo da lista",
+            "Para impedir que o navegador use CSS",
+            "Para converter a lista em uma API",
+            "Para ordenar os itens alfabeticamente",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "React",
+          text: "Para que serve o hook useEffect?",
+          options: [
+            "Para declarar tipos de interfaces",
+            "Para executar efeitos colaterais, como buscar dados ou registrar eventos",
+            "Para substituir toda a árvore de componentes",
+            "Para definir os estilos globais da aplicação",
+            "Para criar classes CSS",
+          ],
+          answer: 1,
+        },
+        {
+          topic: "React",
+          text: "O que caracteriza um campo de formulário controlado em React?",
+          options: [
+            "Seu valor é controlado pelo estado do React e atualizado por eventos",
+            "Ele não pode receber entrada do usuário",
+            "Ele funciona apenas com componentes de classe",
+            "Seu valor é armazenado exclusivamente no servidor",
+            "Ele não pode ser usado com formulários HTML",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "React",
+          text: "Qual é uma forma correta de atualizar um contador definido com useState?",
+          options: [
+            "Alterar a variável de estado diretamente",
+            "Usar a função atualizadora retornada por useState",
+            "Reiniciar o navegador",
+            "Editar o arquivo HTML durante a execução",
+            "Alterar o valor dentro do CSS",
+          ],
+          answer: 1,
+        },
+        {
+          topic: "React",
+          text: "O que normalmente é retornado por um componente funcional React?",
+          options: [
+            "Uma consulta SQL",
+            "Um elemento ou árvore de elementos React para renderização",
+            "Um servidor HTTP em execução",
+            "Um arquivo package.json",
+            "Uma classe CSS obrigatória",
+          ],
+          answer: 1,
+        },
+        {
+          topic: "NestJS",
+          text: "Qual é a responsabilidade de um controller no NestJS?",
+          options: [
+            "Receber requisições e definir os endpoints da aplicação",
+            "Renderizar componentes React no navegador",
+            "Compilar estilos CSS",
+            "Armazenar todos os dados permanentemente",
+            "Instalar pacotes do projeto",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "NestJS",
+          text: "Para que serve o decorador @Module() no NestJS?",
+          options: [
+            "Para declarar os metadados e organizar partes da aplicação",
+            "Para criar automaticamente uma página HTML",
+            "Para substituir o compilador TypeScript",
+            "Para estilizar uma rota HTTP",
+            "Para definir o estado de um componente React",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "NestJS",
+          text: "O que é injeção de dependência no NestJS?",
+          options: [
+            "Um mecanismo para fornecer dependências, como serviços, às classes que precisam delas",
+            "Uma forma de inserir HTML diretamente no banco de dados",
+            "Uma ferramenta para criar animações CSS",
+            "Um método para ignorar todos os módulos",
+            "Um processo que converte React em SQL",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "NestJS",
+          text: "Qual é o papel comum de um service no NestJS?",
+          options: [
+            "Executar lógica de negócio reutilizável",
+            "Definir a aparência visual de botões",
+            "Substituir o navegador",
+            "Controlar o layout de uma página React",
+            "Criar arquivos de imagem",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "NestJS",
+          text: "O que é um DTO (Data Transfer Object) em uma API NestJS?",
+          options: [
+            "Um objeto usado para definir e transportar dados entre partes da aplicação",
+            "Um componente React para exibir uma tabela",
+            "Uma biblioteca para desenhar ícones",
+            "Um arquivo que inicia o navegador",
+            "Um serviço exclusivo para envio de e-mails",
+          ],
+          answer: 0,
+        },
+        {
+          topic: "NestJS",
+          text: "Para que serve um pipe no NestJS?",
+          options: [
+            "Para validar ou transformar dados recebidos em uma requisição",
+            "Para organizar componentes React na tela",
+            "Para criar estilos responsivos",
+            "Para guardar o estado do navegador",
+            "Para publicar automaticamente um repositório no GitHub",
+          ],
+          answer: 0,
+        },
+      ];
+
+      const passingScore = 14;
+      const letters = ["A", "B", "C", "D", "E"];
+
+      function App() {
+        const [screen, setScreen] = useState("welcome");
+        const [current, setCurrent] = useState(0);
+        const [answers, setAnswers] = useState([]);
+        const [score, setScore] = useState(0);
+
+        function startQuiz() {
+          setAnswers([]);
+          setCurrent(0);
+          setScore(0);
+          setScreen("quiz");
+        }
+
+        function selectAnswer(optionIndex) {
+          setAnswers((previous) => {
+            const updated = [...previous];
+            updated[current] = optionIndex;
+            return updated;
+          });
+        }
+
+        function nextQuestion() {
+          if (answers[current] === undefined) return;
+
+          if (current < questions.length - 1) {
+            setCurrent((previous) => previous + 1);
+            return;
+          }
+
+          const totalCorrect = questions.reduce(
+            (total, question, index) =>
+              total + (answers[index] === question.answer ? 1 : 0),
+            0
+          );
+          setScore(totalCorrect);
+          setScreen("result");
+        }
+
+        const question = questions[current];
+        const passed = score >= passingScore;
+
+        return (
+          <div className="page">
+            <header className="topbar">
+              <div className="brand-name">Quiz Dev Web</div>
+            </header>
+
+            <main>
+              {screen === "welcome" && (
+                <section className="card welcome" aria-labelledby="welcome-title">
+                  <h2 id="welcome-title">Pronto para o desafio?</h2>
+                  <p>
+                    Responda às questões sobre as tecnologias usadas no
+                    desenvolvimento web. Escolha uma alternativa em cada
+                    pergunta e confira seu resultado ao final.
+                  </p>
+                  <div className="rules" aria-label="Regras do quiz">
+                    <div className="rule">
+                      <strong>{questions.length}</strong>
+                      <span> questões</span>
+                    </div>
+                    <div className="rule">
+                      <strong>5 </strong>
+                      <span>alternativas por questão</span>
+                    </div>
+                    <div className="rule">
+                      <strong>{passingScore}/20 </strong>
+                      <span>mínimo para aprovação</span>
+                    </div>
+                  </div>
+                  <button className="primary-button" onClick={startQuiz}>
+                    Começar quiz
+                  </button>
+                </section>
+              )}
+
+              {screen === "quiz" && (
+                <section className="card quiz" aria-labelledby="question-title">
+                  <div className="meta">
+                    <span>
+                      Questão {current + 1} de {questions.length}
+                    </span>
+                    <span className="topic-tag">{question.topic}</span>
+                  </div>
+                  <div
+                    className="progress-track"
+                    role="progressbar"
+                    aria-label="Progresso do quiz"
+                    aria-valuemin="0"
+                    aria-valuemax={questions.length}
+                    aria-valuenow={current + 1}
+                  >
+                    <div
+                      className="progress-bar"
+                      style={{
+                        width: `${((current + 1) / questions.length) * 100}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="question-heading">
+                    <h2 id="question-title">{question.text}</h2>
+                  </div>
+                  <div className="options" role="radiogroup" aria-labelledby="question-title">
+                    {question.options.map((option, index) => (
+                      <label
+                        className={`option ${
+                          answers[current] === index ? "selected" : ""
+                        }`}
+                        key={option}
+                      >
+                        <input
+                          type="radio"
+                          name={`question-${current}`}
+                          value={index}
+                          checked={answers[current] === index}
+                          onChange={() => selectAnswer(index)}
+                        />
+                        <span className="option-letter">{letters[index]}</span>
+                        <span className="option-text">{option}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className="quiz-footer">
+                    <button
+                      className="primary-button"
+                      onClick={nextQuestion}
+                      disabled={answers[current] === undefined}
+                    >
+                      {current === questions.length - 1
+                        ? "Ver resultado"
+                        : "Próxima questão"}
+                    </button>
+                  </div>
+                </section>
+              )}
+
+              {screen === "result" && (
+                <section className="card result" aria-labelledby="result-title">
+                  <h2 id="result-title">
+                    {passed ? "Parabéns, você foi aprovado!" : "Continue praticando!"}
+                  </h2>
+                  <span className="result-score" aria-label={`${score} de 20 acertos`}>
+                    {score}
+                    <small> / {questions.length}</small>
+                  </span>
+                  <span className={`status-pill ${passed ? "" : "failed"}`}>
+                    {passed ? "Aprovado" : "Não aprovado"} (mínimo: {passingScore} acertos)
+                  </span>
+                  <p>
+                    Você acertou {score} de {questions.length} questões sobre
+                    TypeScript, React e NestJS.
+                  </p>
+                  <div className="result-actions">
+                    <button className="primary-button" onClick={startQuiz}>
+                      Tentar novamente
+                    </button>
+                  </div>
+                </section>
+              )}
+            </main>
+
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
